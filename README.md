@@ -18,7 +18,7 @@ Taller 4 de POO - UCN - Semestre 2 - Año 2026
   * **Strategy**: `ModoReproduccion` (`ModoNormal`, `ModoAleatorio`, `ModoDuracion`) y `EstrategiaEcualizador` (`EcualizadorBandas` con los 8 presets).
   * **Visitor**: `AudioVisitor` y `EstadisticaVisitor` para calcular las métricas del *Wrapped*.
 * `src/gui/`: Ventana principal (`VentanaPrincipal`) y paneles (`PanelReproductor`, `PanelBiblioteca`, `PanelPlaylist`, `PanelEcualizador`, `PanelWrapped`, `PanelPortada`, `PanelVisualizador`).
-* `Diagrama de Clases.pdf`: Diagrama UML del proyecto en la raíz del repositorio.
+
 
 ## Archivos de datos
 
