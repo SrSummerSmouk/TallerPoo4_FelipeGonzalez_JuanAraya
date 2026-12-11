@@ -7,6 +7,7 @@ import java.util.Collections;
 public class ModoAleatorio implements ModoReproduccion {
     @Override
     public ArrayList<Cancion> ordenarPendientes(ArrayList<Cancion> pendientes) {
+    	if (pendientes == null) return new ArrayList<>();
         ArrayList<Cancion> copia = new ArrayList<>(pendientes);
         Collections.shuffle(copia);
         return copia;
