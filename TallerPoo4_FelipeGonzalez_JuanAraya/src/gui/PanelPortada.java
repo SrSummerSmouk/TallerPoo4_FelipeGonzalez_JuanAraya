@@ -7,24 +7,37 @@ import java.io.File;
 import javax.imageio.ImageIO;
 import javax.swing.JPanel;
 
+/**
+ * Panel encargado de cargar y dibujar la imagen de portada del audio actual.
+ * Utiliza una imagen por defecto si la ruta indicada no existe.
+ */
 public class PanelPortada extends JPanel {
 	private BufferedImage imagenBufferedImage;
 
-	// aqui ya no se que hago, no entiendo mucho de gui, asique aqui me ayudo mas
-	// que nada...
+	/**
+	 * Inicializa el panel con tamaño fijo y carga la portada por defecto.
+	 */
 	public PanelPortada() {
 		setPreferredSize(new Dimension(200, 200));
 		cargarImagen("portadas/default.png");
 	}
 
+	/**
+	 * Carga la imagen desde disco o recurre a portadas/default.png si falla.
+	 *
+	 * @param ruta Ruta relativa de la imagen.
+	 */
 	public void cargarImagen(String ruta) {
 		imagenBufferedImage = null;
 		try {
-			File f = new File(ruta);
-			if (f.exists()) {
-				imagenBufferedImage = ImageIO.read(f);
+			if (ruta != null) {
+				File f = new File(ruta);
+				if (f.exists()) {
+					imagenBufferedImage = ImageIO.read(f);
+				}
 			}
 		} catch (Exception e) {
+			imagenBufferedImage = null;
 		}
 
 		if (imagenBufferedImage == null) {
@@ -34,6 +47,7 @@ public class PanelPortada extends JPanel {
 					imagenBufferedImage = ImageIO.read(def);
 				}
 			} catch (Exception e) {
+				imagenBufferedImage = null;
 			}
 		}
 		repaint();

@@ -2,12 +2,23 @@ package patrones;
 
 import javax.sound.sampled.AudioFormat;
 
+/**
+ * Estrategia de ecualización por tres bandas
+ */
 public class EcualizadorBandas implements EstrategiaEcualizador {
 	private String nombrePreset;
 	private double multGraves;
 	private double multMedios;
 	private double multAgudos;
 
+	/**
+	 * Crea un preset de ecualización con multiplicadores para cada banda
+	 *
+	 * @param nombrePreset Nombre identificador del preset.
+	 * @param multGraves   Factor multiplicador para frecuencias graves.
+	 * @param multMedios   Factor multiplicador para frecuencias medias.
+	 * @param multAgudos   Factor multiplicador para frecuencias agudas.
+	 */
 	public EcualizadorBandas(String nombrePreset, double multGraves, double multMedios, double multAgudos) {
 		this.nombrePreset = nombrePreset;
 		this.multGraves = multGraves;
@@ -17,12 +28,11 @@ public class EcualizadorBandas implements EstrategiaEcualizador {
 
 	@Override
 	public byte[] procesarAudio(byte[] datosOriginales, AudioFormat formato) {
-		if (formato.getSampleSizeInBits() != 16 || formato.getChannels() <= 0 || formato.getSampleRate() <= 0) {
-			return datosOriginales.clone();
-		}
-		if (datosOriginales == null || formato == null)
+		if (datosOriginales == null || formato == null) {
 			return datosOriginales;
-		if (formato.getSampleSizeInBits() != 16 || formato.isBigEndian()) {
+		}
+		if (formato.getSampleSizeInBits() != 16 || formato.isBigEndian()
+				|| formato.getChannels() <= 0 || formato.getSampleRate() <= 0) {
 			return datosOriginales.clone();
 		}
 
@@ -50,10 +60,8 @@ public class EcualizadorBandas implements EstrategiaEcualizador {
 
 			double y = graves * multGraves + medios * multMedios + agudos * multAgudos;
 
-			if (y > 32767.0)
-				y = 32767.0;
-			if (y < -32768.0)
-				y = -32768.0;
+			if (y > 32767.0) y = 32767.0;
+			if (y < -32768.0) y = -32768.0;
 
 			short muestraFinal = (short) Math.round(y);
 			resultado[i] = (byte) (muestraFinal & 0xFF);
@@ -65,22 +73,22 @@ public class EcualizadorBandas implements EstrategiaEcualizador {
 	}
 
 	@Override
-	public String getNombrePreset() {
-		return nombrePreset;
-	}
-
+	public String getNombrePreset() { 
+		return nombrePreset; 
+		}
+	
 	@Override
-	public double getGraves() {
-		return multGraves;
-	}
-
+	public double getGraves() { 
+		return multGraves; 
+		}
+	
 	@Override
 	public double getMedios() {
-		return multMedios;
-	}
-
+		return multMedios; 
+		}
+	
 	@Override
-	public double getAgudos() {
-		return multAgudos;
-	}
+	public double getAgudos() { 
+		return multAgudos; 
+		}
 }

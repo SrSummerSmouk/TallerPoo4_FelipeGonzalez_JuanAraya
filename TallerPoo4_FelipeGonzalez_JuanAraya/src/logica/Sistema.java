@@ -1,19 +1,19 @@
 package logica;
 
 import patrones.*;
-import gui.*;
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
-import java.io.BufferedReader;
 import java.io.File;
 import java.util.ArrayList;
-
 import dominio.*;
 
+/**
+ * Controlador principal del sistema (Patrón Singleton). Gestiona la biblioteca,
+ * playlists, reproducción, ecualización y estadísticas.
+ */
 public class Sistema {
-	// para singleton
 	private static Sistema instancia;
 
 	private ArrayList<Audio> biblioteca;
@@ -50,11 +50,14 @@ public class Sistema {
 		modoActual = new ModoNormal();
 	}
 
+	/**
+	 * Retorna la única instancia activa del sistema.
+	 *
+	 * @return Instancia Singleton de {@link Sistema}.
+	 */
 	public static Sistema getInstancia() {
-		// TODO Auto-generated method stub
 		if (instancia == null) {
-			return instancia = new Sistema();
-
+			instancia = new Sistema();
 		}
 		return instancia;
 	}
@@ -69,11 +72,16 @@ public class Sistema {
 		presets.add(new EcualizadorBandas("Jazz", 1.4, 0.8, 1.2));
 		presets.add(new EcualizadorBandas("Pop", 0.8, 1.4, 1.2));
 		presets.add(new EcualizadorBandas("Rock", 1.8, 0.7, 1.6));
-		presetActual = presets.get(0); // Flat por defecto
+		presetActual = presets.get(0);
 	}
 
+	/**
+	 * Parsea una línea de biblioteca.txt, crea el audio mediante Factory y lo
+	 * registra.
+	 *
+	 * @param linea Línea con formato separado por punto y coma.
+	 */
 	public void agregarDesdeLinea(String linea) {
-		// TODO Auto-generated method stub
 		try {
 			Audio audio = AudioFactory.crearAudio(linea);
 			calcularDuracion(audio);
@@ -85,28 +93,27 @@ public class Sistema {
 				p.agregarEpisodio(ep);
 			}
 		} catch (Exception e) {
-			System.out.println("line no valida");
+			System.out.println("Línea no válida en biblioteca: " + linea);
 		}
-
 	}
 
 	private Podcast buscarOCrearPodcast(String nombrePodcast) {
-		// TODO Auto-generated method stub
 		for (Podcast p : podcasts) {
-			if (p.getNombre().equalsIgnoreCase(nombrePodcast))
+			if (p.getNombre().equalsIgnoreCase(nombrePodcast)) {
 				return p;
+			}
 		}
 		Podcast nuevo = new Podcast(nombrePodcast);
 		podcasts.add(nuevo);
 		return nuevo;
 	}
 
-	// aqui me ayudo bastante porque no entiendo mucho de la parte de auidio
 	private void calcularDuracion(Audio audio) {
 		try {
 			File f = new File(audio.getRutaSonido());
-			if (!f.exists())
+			if (!f.exists()) {
 				return;
+			}
 			AudioInputStream ais = AudioSystem.getAudioInputStream(f);
 			AudioFormat fmt = ais.getFormat();
 			double frames = ais.getFrameLength();
@@ -119,6 +126,12 @@ public class Sistema {
 		}
 	}
 
+	/**
+	 * Filtra la biblioteca por título, artista, género o nombre de podcast.
+	 *
+	 * @param texto Término de búsqueda.
+	 * @return Lista de audios coincidentes.
+	 */
 	public ArrayList<Audio> buscarBiblioteca(String texto) {
 		if (texto == null || texto.trim().isEmpty()) {
 			return new ArrayList<>(biblioteca);
@@ -133,25 +146,45 @@ public class Sistema {
 		return resultado;
 	}
 
-	// esto de aqui es para las playlist
+	/**
+	 * Crea y registra una nueva playlist vacía.
+	 *
+	 * @param nombre Nombre de la playlist.
+	 * @return La playlist creada o {@code null} si el nombre es inválido.
+	 */
 	public Playlist crearPlaylist(String nombre) {
-		if (nombre == null || nombre.trim().isEmpty())
+		if (nombre == null || nombre.trim().isEmpty()) {
 			return null;
+		}
 		Playlist p = new Playlist(nombre.trim());
 		playlists.add(p);
 		return p;
 	}
 
+	/**
+	 * Agrega una canción a una playlist (rechaza episodios de podcast).
+	 *
+	 * @param p Playlist destino.
+	 * @param a Audio a agregar.
+	 * @return {@code true} si se agregó, {@code false} si no es una canción.
+	 */
 	public boolean agregarCancionAPlaylist(Playlist p, Audio a) {
-		if (p == null || !(a instanceof Cancion))
+		if (p == null || !(a instanceof Cancion)) {
 			return false;
+		}
 		p.agregarCancion((Cancion) a);
 		return true;
 	}
 
+	/**
+	 * Inicia la reproducción de una playlist aplicando el modo activo.
+	 *
+	 * @param p Playlist a reproducir.
+	 */
 	public void reproducirPlaylist(Playlist p) {
-		if (p == null || p.getCanciones().isEmpty())
+		if (p == null || p.getCanciones().isEmpty()) {
 			return;
+		}
 		p.registrarReproduccion();
 		this.playlistActual = p;
 		this.colaReproduccion = modoActual.ordenarPendientes(p.getCanciones());
@@ -159,16 +192,21 @@ public class Sistema {
 		reproducirAudio(colaReproduccion.get(0));
 	}
 
+	/**
+	 * Reproduce un audio individual directamente desde la biblioteca.
+	 *
+	 * @param a Canción o episodio de podcast seleccionado.
+	 */
 	public void reproducirDesdeBiblioteca(Audio a) {
-		if (a == null)
+		if (a == null) {
 			return;
+		}
 		this.playlistActual = null;
 		this.colaReproduccion.clear();
 		this.indiceCola = -1;
 		reproducirAudio(a);
 	}
 
-	// de aqui ----------------
 	private void reproducirAudio(Audio a) {
 		guardarTiempoEscuchado();
 		cerrarClip();
@@ -178,8 +216,9 @@ public class Sistema {
 
 		try {
 			File f = new File(a.getRutaSonido());
-			if (!f.exists())
+			if (!f.exists()) {
 				return;
+			}
 
 			AudioInputStream ais = AudioSystem.getAudioInputStream(f);
 			formatoActual = ais.getFormat();
@@ -221,12 +260,14 @@ public class Sistema {
 			}
 		}
 	}
-	// ma o menos hasta aqui coneccion importante . ma que nada en caso de que se
-	// caiga algo....
 
+	/**
+	 * Alterna entre pausa y reproducción del audio actual.
+	 */
 	public void pausarOReanudar() {
-		if (clip == null || !clip.isOpen())
+		if (clip == null || !clip.isOpen()) {
 			return;
+		}
 		if (estaPausado) {
 			clip.start();
 			estaPausado = false;
@@ -237,9 +278,15 @@ public class Sistema {
 		}
 	}
 
+	/**
+	 * Avanza al siguiente audio según el contexto (playlist, podcast o biblioteca).
+	 *
+	 * @param manual {@code true} si el usuario presionó Siguiente (registra salto).
+	 */
 	public void siguiente(boolean manual) {
-		if (audioActual == null)
+		if (audioActual == null) {
 			return;
+		}
 		if (manual) {
 			audioActual.registrarSalto();
 		}
@@ -251,8 +298,9 @@ public class Sistema {
 		Podcast pod = buscarPodcastDe(audioActual);
 		if (pod != null) {
 			EpPodcast sig = pod.obtenerSiguienteEpisodio((EpPodcast) audioActual);
-			if (sig != null)
+			if (sig != null) {
 				reproducirAudio(sig);
+			}
 			return;
 		}
 		int idx = biblioteca.indexOf(audioActual);
@@ -261,9 +309,13 @@ public class Sistema {
 		}
 	}
 
+	/**
+	 * Retrocede al audio anterior en la cola o biblioteca.
+	 */
 	public void anterior() {
-		if (audioActual == null)
+		if (audioActual == null) {
 			return;
+		}
 		if (playlistActual != null && !colaReproduccion.isEmpty()) {
 			indiceCola = (indiceCola - 1 + colaReproduccion.size()) % colaReproduccion.size();
 			reproducirAudio(colaReproduccion.get(indiceCola));
@@ -275,6 +327,11 @@ public class Sistema {
 		}
 	}
 
+	/**
+	 * Verifica si el audio actual llegó al final para avanzar automáticamente.
+	 *
+	 * @return {@code true} si finalizó y avanzó al siguiente.
+	 */
 	public boolean verificarFinAudio() {
 		if (clip != null && clip.isOpen() && !estaPausado) {
 			if (clip.getFrameLength() > 0 && clip.getFramePosition() >= clip.getFrameLength()) {
@@ -287,15 +344,23 @@ public class Sistema {
 
 	private Podcast buscarPodcastDe(Audio a) {
 		for (Podcast p : podcasts) {
-			if (p.getEpisodios().contains(a))
+			if (p.getEpisodios().contains(a)) {
 				return p;
+			}
 		}
 		return null;
 	}
 
+	/**
+	 * Cambia el preset del ecualizador y lo aplica en tiempo real sin reiniciar el
+	 * audio.
+	 *
+	 * @param indicePreset Índice del preset seleccionado.
+	 */
 	public void cambiarPreset(int indicePreset) {
-		if (indicePreset < 0 || indicePreset >= presets.size())
+		if (indicePreset < 0 || indicePreset >= presets.size()) {
 			return;
+		}
 		presetActual = presets.get(indicePreset);
 
 		if (clip != null && datosOriginales != null && formatoActual != null) {
@@ -323,32 +388,43 @@ public class Sistema {
 		}
 	}
 
+	/**
+	 * Cambia la estrategia de ordenamiento y reordena solo las canciones
+	 * pendientes.
+	 *
+	 * @param nombreModo Nombre del modo ("Normal", "Aleatorio" o "Según duración").
+	 */
 	public void cambiarModoReproduccion(String nombreModo) {
 		if ("Aleatorio".equals(nombreModo)) {
 			modoActual = new ModoAleatorio();
-		} else if ("Segun duracion".equals(nombreModo)) {
+		} else if ("Según duración".equals(nombreModo)) {
 			modoActual = new ModoDuracion();
 		} else {
 			modoActual = new ModoNormal();
 		}
-
 		if (playlistActual != null && indiceCola >= 0 && indiceCola + 1 < colaReproduccion.size()) {
-			ArrayList<Cancion> nuevaCola = new ArrayList<>();
-			for (int i = 0; i <= indiceCola; i++) {
-				nuevaCola.add(colaReproduccion.get(i));
-			}
-			ArrayList<Cancion> pendientes = new ArrayList<>();
-			for (int i = indiceCola + 1; i < colaReproduccion.size(); i++) {
-				pendientes.add(colaReproduccion.get(i));
-			}
-			ArrayList<Cancion> reordenadas = modoActual.ordenarPendientes(pendientes);
-			for (Cancion c : reordenadas) {
-				nuevaCola.add(c);
-			}
-			colaReproduccion = nuevaCola;
+		    ArrayList<Cancion> nuevaCola = new ArrayList<>();
+		    for (int i = 0; i <= indiceCola; i++) {
+		        nuevaCola.add(colaReproduccion.get(i));
+		    }
+		    ArrayList<Cancion> pendientes = new ArrayList<>();
+		    for (int i = indiceCola + 1; i < colaReproduccion.size(); i++) {
+		        pendientes.add(colaReproduccion.get(i));
+		    }
+		    ArrayList<Cancion> reordenadas = modoActual.ordenarPendientes(pendientes);
+		    for (Cancion c : reordenadas) {
+		        nuevaCola.add(c);
+		    }
+		    colaReproduccion = nuevaCola;
 		}
 	}
 
+	/**
+	 * Calcula el nivel de decibeles (dB) instantáneo a partir de las muestras
+	 * ecualizadas.
+	 *
+	 * @return Valor en decibeles limitado entre -60.0 y 0.0 dB.
+	 */
 	public double obtenerDecibelesActuales() {
 		if (clip == null || !clip.isOpen() || datosEcualizados == null || formatoActual == null) {
 			return -60.0;
@@ -359,14 +435,13 @@ public class Sistema {
 		int frameActual = clip.getFramePosition();
 		int byteInicio = frameActual * formatoActual.getFrameSize();
 		int bytesVentana = (int) (formatoActual.getSampleRate() * 0.03) * formatoActual.getFrameSize();
-		if (byteInicio < 0 || byteInicio >= datosEcualizados.length)
+		if (byteInicio < 0 || byteInicio >= datosEcualizados.length) {
 			return -60.0;
-
+		}
 		int byteFin = byteInicio + bytesVentana;
 		if (byteFin >= datosEcualizados.length) {
 			byteFin = datosEcualizados.length - 1;
 		}
-
 		double suma = 0;
 		int muestras = 0;
 		for (int i = byteInicio; i + 1 <= byteFin; i += 2) {
@@ -374,22 +449,29 @@ public class Sistema {
 			suma += (double) muestra * muestra;
 			muestras++;
 		}
-		if (muestras == 0)
+		if (muestras == 0) {
 			return -60.0;
-
+		}
 		double rms = Math.sqrt(suma / muestras);
-		if (rms <= 1.0)
+		if (rms <= 1.0) {
 			return -60.0;
-
+		}
 		double db = 20.0 * Math.log10(rms / 32768.0);
-		if (db < -60.0)
+		if (db < -60.0) {
 			return -60.0;
-		if (db > 0.0)
+		}
+		if (db > 0.0) {
 			return 0.0;
+		}
 		return db;
 	}
 
-	// esto de aqui fue total cosa fuera mia, no tengo idea de como se usa esto
+	/**
+	 * Recorre la biblioteca usando {@link EstadisticaVisitor} para calcular las
+	 * métricas Wrapped.
+	 *
+	 * @return Visitante con las estadísticas calculadas.
+	 */
 	public EstadisticaVisitor generarWrapped() {
 		guardarTiempoEscuchado();
 		EstadisticaVisitor visitor = new EstadisticaVisitor();
@@ -399,7 +481,6 @@ public class Sistema {
 		return visitor;
 	}
 
-	// de aqui abajo son puros getters
 	public int getPosicionSegundos() {
 		return (clip != null) ? (int) (clip.getMicrosecondPosition() / 1000000.0) : 0;
 	}
@@ -421,15 +502,15 @@ public class Sistema {
 	}
 
 	public ArrayList<Audio> getBiblioteca() {
-		return biblioteca;
+	    return biblioteca;
 	}
 
 	public ArrayList<Playlist> getPlaylists() {
-		return playlists;
+	    return playlists;
 	}
 
 	public ArrayList<EstrategiaEcualizador> getPresets() {
-		return presets;
+	    return presets;
 	}
 
 	public EstrategiaEcualizador getPresetActual() {

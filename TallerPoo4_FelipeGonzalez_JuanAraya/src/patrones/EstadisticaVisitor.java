@@ -1,10 +1,13 @@
 package patrones;
 
 import java.util.ArrayList;
-
 import dominio.Cancion;
 import dominio.EpPodcast;
 
+/**
+ * Implementación del patrón Visitor encargada de recorrer los elementos de audio
+ * de la biblioteca para calcular las estadísticas estilo Wrapped.
+ */
 public class EstadisticaVisitor implements AudioVisitor {
 	private double segundosTotales = 0;
 	private double segundosCanciones = 0;
@@ -24,9 +27,9 @@ public class EstadisticaVisitor implements AudioVisitor {
 
 	@Override
 	public void visitarCancion(Cancion c) {
-		// TODO Auto-generated method stub
-		if (c == null)
+		if (c == null) {
 			return;
+		}
 
 		double seg = c.getSegundosEscuchados();
 		segundosTotales += seg;
@@ -52,17 +55,18 @@ public class EstadisticaVisitor implements AudioVisitor {
 
 	@Override
 	public void visitarEpPodcast(EpPodcast ep) {
-		// TODO Auto-generated method stub
-		if (ep == null)
+		if (ep == null) {
 			return;
+		}
 		double seg = ep.getSegundosEscuchados();
 		segundosTotales += seg;
 		segundosPodcasts += seg;
 	}
 
 	private void acumular(ArrayList<String> claves, ArrayList<Integer> valores, String clave, int cantidad) {
-		if (clave == null || clave.trim().isEmpty())
+		if (clave == null || clave.trim().isEmpty()) {
 			return;
+		}
 		int idx = claves.indexOf(clave);
 		if (idx == -1) {
 			claves.add(clave);
@@ -73,8 +77,9 @@ public class EstadisticaVisitor implements AudioVisitor {
 	}
 
 	private String obtenerMayor(ArrayList<String> claves, ArrayList<Integer> valores) {
-		if (claves.isEmpty())
+		if (claves.isEmpty()) {
 			return "Sin datos";
+		}
 		int max = -1;
 		String mejor = "Sin datos";
 		for (int i = 0; i < claves.size(); i++) {
