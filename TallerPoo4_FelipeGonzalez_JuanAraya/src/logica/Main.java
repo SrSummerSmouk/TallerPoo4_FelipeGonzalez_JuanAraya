@@ -7,7 +7,7 @@ import gui.VentanaPrincipal;
 public class Main {
 
 	public static void main(String[] args) {
-		Sistema sistema = (Sistema) Sistema.getInstancia();
+		Sistema sistema = Sistema.getInstancia();
 		cargarArchivo(sistema, "biblioteca.txt");
 
 		VentanaPrincipal ventana = new VentanaPrincipal();

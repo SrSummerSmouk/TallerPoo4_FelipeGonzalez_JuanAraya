@@ -50,7 +50,7 @@ public class Sistema {
 		modoActual = new ModoNormal();
 	}
 
-	public static Object getInstancia() {
+	public static Sistema getInstancia() {
 		// TODO Auto-generated method stub
 		if (instancia == null) {
 			return instancia = new Sistema();
